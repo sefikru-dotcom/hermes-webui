@@ -6722,8 +6722,17 @@ function attachLiveStream(activeSid, streamId, uploaded=[], options={}){
           setTimeout(()=>{ if(typeof window!=='undefined') window._streamJustFinished=false; }, 5000);
           // Expand render window to cover all messages so the done render
           // doesn't hide Activity behind a tiny window (winSize=50).
+          // Capped: on very long chats (1000+ msgs) rendering EVERY row on the
+          // done settle is the main "chat hangs after the answer finishes" spike
+          // — virtualization then keeps only a viewport window in the DOM, so
+          // cap the non-virtualized expansion and let the virtual window cover it.
           if(typeof _messageRenderableMessageCount==='function'&&typeof _messageRenderWindowSize!=='undefined'){
-            _messageRenderWindowSize=Math.max(typeof _currentMessageRenderWindowSize==='function'?_currentMessageRenderWindowSize():50, _messageRenderableMessageCount());
+            const _renderableCount=_messageRenderableMessageCount();
+            const _winCap=(typeof MESSAGE_RENDER_WINDOW_DEFAULT==='number'?MESSAGE_RENDER_WINDOW_DEFAULT:20)*4;
+            _messageRenderWindowSize=Math.max(
+              typeof _currentMessageRenderWindowSize==='function'?_currentMessageRenderWindowSize():50,
+              Math.min(_renderableCount,_winCap)
+            );
           }
           // #4650 review: the agent turn that just completed may have changed
           // server-side reasoning config (e.g. a `/reasoning <level>` slash

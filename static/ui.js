@@ -17727,6 +17727,12 @@ function _assistantTurnAnchorSettledFinalAnswer(message, content, context){
 // this write as a manual unpin. Idempotent: a no-op once scrollTop already equals the max.
 function _reanchorPinnedTailAfterRender(wasNearTail){
   if(!wasNearTail) return;
+  // A reader who scrolled up into history between the pre-wipe capture and this
+  // microtask is sticky-unpinned; re-anchoring them to the tail (and re-pinning)
+  // is exactly the "chat won't let me scroll up until reload" defect — the
+  // scroll listener even re-pins them on the forced write. Never move them.
+  // typeof guard keeps node harnesses that eval this body without the flag defined.
+  if(typeof _messageUserUnpinned!=='undefined'&&_messageUserUnpinned) return;
   const el=$('messages');
   if(!el) return;
   const settledMax=Math.max(0, el.scrollHeight-el.clientHeight);
