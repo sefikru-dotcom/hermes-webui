@@ -13335,7 +13335,7 @@ function _decorateTransparentEventRow(row, opts){
       if(btnRow&&btnRow.parentNode===header&&!btnRow.children.length) btnRow.remove();
       header.style.flexDirection='row';
       const label=header.querySelector('.thinking-card-label');
-      if(label) label.textContent='Thinking';
+      if(label) label.textContent=(typeof t==='function'?t('thinking'):'Thinking');
       let preview=header.querySelector('.transparent-event-preview,.transparent-event-thinking-preview');
       const previewText=_transparentEventPreview(opts.preview||opts.text||row.textContent||'');
       if(previewText){
@@ -19306,7 +19306,7 @@ function renderMessages(options){
       if(durationText){
         const duration=document.createElement('span');
         duration.className='msg-duration-inline';
-        duration.textContent=`Done in ${durationText}`;
+        duration.textContent=t('elapsed_done_in', durationText);
         fragments.push(duration);
       }
       // The transparent turn footer owns the model label (.lf-model) whenever
@@ -20320,7 +20320,7 @@ function _syncToolCallGroupSummary(group){
   const durationEl=group.querySelector('.tool-call-group-duration');
   if(label){
     if(group.getAttribute('data-run-activity-group')==='1'){
-      label.textContent=toolCount?_toolWorklogSummary(cards,{live:isLiveWorklog, toolCount}):'Running';
+      label.textContent=toolCount?_toolWorklogSummary(cards,{live:isLiveWorklog, toolCount}):t('activity_status_running');
     }else if(isWorklogGroup){
       const processedLabel=isLiveWorklog
         ? _activityProcessedElapsedLabel(group)
@@ -20336,16 +20336,16 @@ function _syncToolCallGroupSummary(group){
       const skillCount=rows.filter(r=>!isMem(r)&&isSkill(r)).length;
       const otherCount=Math.max(0, toolCount-memCount-skillCount);
       let suffix='';
-      if(memCount) suffix+=`, ${memCount} ${memCount===1?'memory':'memories'} saved`;
-      if(skillCount) suffix+=`, ${skillCount} ${skillCount===1?'skill':'skills'} updated`;
+      if(memCount) suffix+=t('memory_saved_suffix', memCount);
+      if(skillCount) suffix+=t('skill_updated_suffix', skillCount);
       const toolsPart=otherCount?`${otherCount} tool${otherCount===1?'':'s'}`:'';
       if(group.getAttribute('data-live-tool-call-group')==='1'){
         if(toolsPart) label.textContent=t("activity_count_tools", toolsPart) + suffix;
-        else if(suffix) label.textContent=`Activity: ${suffix.slice(2)}`;
-        else label.textContent='Running';
+        else if(suffix) label.textContent=t('activity_label_with', suffix.slice(2));
+        else label.textContent=t('activity_status_running');
       }else if(toolsPart||suffix){
         label.textContent=toolsPart?t("activity_count_tools", toolsPart)+suffix:t("activity_count_tools", "")+suffix.slice(2);
-      }else label.textContent='Activity';
+      }else label.textContent=t('activity_label_plain');
     }
     label.setAttribute('data-sweep-label', label.textContent);
   }
@@ -20353,7 +20353,7 @@ function _syncToolCallGroupSummary(group){
     if(group.getAttribute('data-run-activity-group')==='1'){
       const durationText=_formatTurnDuration(group.dataset.turnDuration);
       const label=durationText?'':_activityElapsedLabel(group);
-      durationEl.textContent=durationText?` Done in ${durationText}`:(label?` Working for ${label}`:'');
+      durationEl.textContent=durationText?` ${t('elapsed_done_in', durationText)}`:(label?` ${t('elapsed_working_for', label)}`:'');
       durationEl.style.display=durationEl.textContent?'':'none';
     }else if(group.getAttribute('data-live-tool-call-group')==='1'){
       const activeText=_activityElapsedLabel(group);
@@ -20366,7 +20366,7 @@ function _syncToolCallGroupSummary(group){
       durationEl.style.display='none';
     }else{
       const durationText=_formatTurnDuration(group.dataset.turnDuration);
-      durationEl.textContent=durationText?` Done in ${durationText}`:'';
+      durationEl.textContent=durationText?` ${t('elapsed_done_in', durationText)}`:'';
       durationEl.style.display=durationText?'':'none';
     }
   }
@@ -20555,7 +20555,7 @@ function appendLiveToolCard(tc){
   }
   const worklog=_toolWorklogListEl(group) || list;
   const waiting=worklog.querySelector('.agent-activity-status[data-activity-event-id="thinking-placeholder"] .agent-activity-status-label');
-  if(waiting&&tc.done===false) waiting.textContent='Waiting on tool result';
+  if(waiting&&tc.done===false) waiting.textContent=(typeof t==='function'?t('waiting_tool_result'):'Waiting on tool result');
   const row=buildToolCard(tc);
   if(tid) row.dataset.liveTid=tid;
   list.appendChild(row);

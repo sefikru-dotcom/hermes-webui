@@ -149,13 +149,13 @@ function _interimCollapseDelegatedClick(e){
   if(hidden.length){
     hidden.forEach(el=>el.classList.remove('interim-collapsed'));
     toggle.dataset.expanded='1';
-    toggle.textContent='Collapse';
+    toggle.textContent=(typeof t==='function')?t('activity_collapse'):'Collapse';
   } else {
     const all=Array.from(blocks.querySelectorAll('[data-interim="1"]'));
     const rehide=all.slice(0,all.length-threshold);
     rehide.forEach(el=>el.classList.add('interim-collapsed'));
     toggle.dataset.expanded='';
-    toggle.textContent='Show '+rehide.length+' earlier update'+(rehide.length===1?'':'s');
+    toggle.textContent=(typeof t==='function')?t('show_earlier_updates', rehide.length):('Show '+rehide.length+' earlier update'+(rehide.length===1?'':'s'));
   }
 }
 document.addEventListener('click', _interimCollapseDelegatedClick);
