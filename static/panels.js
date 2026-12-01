@@ -438,20 +438,36 @@ function reloadProjectsFrame() {
  * все боевые сервисы и NFC-проекты вместе с живым состоянием, поэтому бар и
  * iframe показывают одно и то же и расходятся только при реальном сбое.
  *
+ * На десктопе дашборд не смонтирован (он привязан к Linux: systemctl, /proc,
+ * /root), поэтому локальный URL отвечает 404/302 и загрузчик добирает метрики
+ * с боевого сервера. Порядок важен: локальные данные приоритетны, чтобы прод
+ * не дёргался там, где дашборд есть.
+ *
  * Строка = имя + точка состояния. Клик открывает проект (у сервисов публичный
  * URL, у NFC-проектов метка клиента); узлы инфраструктуры остаются текстом.
  */
+const PROJECTS_METRICS_URLS = [
+  '/dashboard/api/metrics',
+  'https://marscore.ru/dashboard/api/metrics',
+];
+
 let _projectsSidebarTimer = null;
 
 async function loadProjectsSidebar() {
   const host = document.getElementById('projectsSidebarList');
   if (!host) return;
-  let data;
-  try {
-    const res = await fetch('/dashboard/api/metrics', { credentials: 'same-origin' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    data = await res.json();
-  } catch (e) {
+  let data = null;
+  for (const url of PROJECTS_METRICS_URLS) {
+    try {
+      const res = await fetch(url, { credentials: 'same-origin' });
+      if (!res.ok) continue;
+      data = await res.json();
+      if (data) break;
+    } catch (e) {
+      // недоступен этот источник — пробуем следующий
+    }
+  }
+  if (!data) {
     // Не молчим и не показываем пустой список: честно сообщаем о сбое,
     // обновление доступно кнопкой в шапке панели.
     if (host.dataset.loaded !== '1') {
