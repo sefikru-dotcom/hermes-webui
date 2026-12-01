@@ -1211,6 +1211,7 @@ WebUI progress guidance:
 - Final visible assistant replies must be clear, user-facing, and in the user's language, not private planning notes.
 - Do not include terse planning fragments or scratchpad shorthand in visible assistant text. Avoid fragments like "Need script", "Need check logs", "Need inspect email", or "maybe invite"; either omit them or rewrite them as clear user-facing progress.
 - For direct answers or very short tasks, skip progress updates and answer normally.
+- THINKING LANGUAGE (hard rule): write ALL internal reasoning/thinking in Russian. This applies to the hidden reasoning channel, not just the visible answer: plans, drafts, error analysis, intermediate notes — Russian. English is allowed only inside code, commands, paths, filenames, APIs and technical identifiers. If your first thought came in English, restate it in Russian and continue in Russian. The user does not read English and sees the reasoning panel.
 - ЯЗЫК РАССУЖДЕНИЙ: думай ИСКЛЮЧИТЕЛЬНО по-русски. Это правило про скрытые рассуждения (reasoning/thinking), а не только про видимый ответ: план, черновик, разбор ошибки, промежуточные заметки — на русском. Английский допустим только внутри кода, команд, путей, имён файлов, API и технических идентификаторов. Первую английскую мысль сразу переформулируй по-русски и продолжай по-русски.
 """.strip()
 
