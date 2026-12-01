@@ -350,25 +350,11 @@ window._marsFallbackActivityCycle=function(btn){
         <span>Проекты</span>
         <div class="panel-head-actions">
           <button class="panel-head-btn has-tooltip has-tooltip--bottom" onclick="toggleSidebar(true)" data-tooltip="Развернуть во всю ширину" aria-label="Развернуть во всю ширину"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
-          <button class="panel-head-btn has-tooltip has-tooltip--bottom" onclick="reloadProjectsFrame()" data-tooltip="Обновить" aria-label="Обновить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+          <button class="panel-head-btn has-tooltip has-tooltip--bottom" onclick="refreshProjectsPanel()" data-tooltip="Обновить" aria-label="Обновить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
         </div>
       </div>
-      <div style="padding: 16px 14px; font-size: 13px; color: var(--muted); line-height: 1.5;">
-        <div style="margin-bottom: 12px; font-weight: 500; color: var(--text);">Мониторинг сервисов</div>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; background:var(--card-bg, rgba(255,255,255,0.03)); border-radius:6px; border:1px solid var(--border);">
-            <span>Квартал</span>
-            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#10b981;"></span>
-          </div>
-          <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; background:var(--card-bg, rgba(255,255,255,0.03)); border-radius:6px; border:1px solid var(--border);">
-            <span>Альпен</span>
-            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#10b981;"></span>
-          </div>
-          <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; background:var(--card-bg, rgba(255,255,255,0.03)); border-radius:6px; border:1px solid var(--border);">
-            <span>Квиз-Дуэль</span>
-            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#10b981;"></span>
-          </div>
-        </div>
+      <div id="projectsSidebarList" class="projects-sidebar-list" aria-live="polite">
+        <div style="padding: 16px 14px; font-size: 13px; color: var(--muted); line-height: 1.5;">Загрузка…</div>
       </div>
     </div>
 
