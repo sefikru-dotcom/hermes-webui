@@ -426,6 +426,104 @@ function reloadProjectsFrame() {
   }
 }
 
+
+/**
+ * Sidebar «Проекты»: живой список из дашборда.
+ *
+ * Раньше в index.html лежал захардкоженный список из трёх проектов
+ * («Мониторинг сервисов»), который не обновлялся никогда: новые проекты
+ * появлялись только в iframe ниже, а в баре висели всё те же три строки.
+ *
+ * Источник — GET /dashboard/api/metrics (mars-dashboard.service). Он уже знает
+ * все боевые сервисы и NFC-проекты вместе с живым состоянием, поэтому бар и
+ * iframe показывают одно и то же и расходятся только при реальном сбое.
+ *
+ * Строка = имя + точка состояния. Клик открывает проект (у сервисов публичный
+ * URL, у NFC-проектов метка клиента); узлы инфраструктуры остаются текстом.
+ */
+let _projectsSidebarTimer = null;
+
+async function loadProjectsSidebar() {
+  const host = document.getElementById('projectsSidebarList');
+  if (!host) return;
+  let data;
+  try {
+    const res = await fetch('/dashboard/api/metrics', { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    data = await res.json();
+  } catch (e) {
+    // Не молчим и не показываем пустой список: честно сообщаем о сбое,
+    // обновление доступно кнопкой в шапке панели.
+    if (host.dataset.loaded !== '1') {
+      host.innerHTML =
+        '<div style="padding:16px 14px;font-size:13px;color:var(--muted);line-height:1.5;">' +
+        'Дашборд недоступен — список проектов не получен.</div>';
+    }
+    return;
+  }
+
+  const rows = [];
+  const push = (name, url, state) => {
+    if (name) rows.push({ name: String(name), url: url || '', state: state || '' });
+  };
+
+  const services = (data.prod && Array.isArray(data.prod.services)) ? data.prod.services : [];
+  services.forEach(s => push(s.title || s.name, s.url, s.state || s.status));
+  (Array.isArray(data.nfc) ? data.nfc : []).forEach(p => push(p.title, p.client_url, p.state));
+
+  if (!rows.length) {
+    host.innerHTML =
+      '<div style="padding:16px 14px;font-size:13px;color:var(--muted);line-height:1.5;">' +
+      'Проектов нет.</div>';
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  const caption = document.createElement('div');
+  caption.textContent = 'Проекты (' + rows.length + ')';
+  caption.style.cssText =
+    'margin:12px 14px 8px;font-weight:500;color:var(--text);font-size:12px;letter-spacing:.02em;';
+  frag.appendChild(caption);
+
+  rows.forEach(row => {
+    const el = document.createElement(row.url ? 'a' : 'div');
+    el.className = 'projects-sidebar-row';
+    el.style.cssText =
+      'display:flex;align-items:center;justify-content:space-between;gap:8px;' +
+      'padding:8px 10px;margin:0 12px 6px;border-radius:6px;text-decoration:none;' +
+      'background:var(--card-bg, rgba(255,255,255,0.03));border:1px solid var(--border);';
+    if (row.url) {
+      el.href = row.url;
+      el.target = '_blank';
+      el.rel = 'noopener';
+    }
+    const name = document.createElement('span');
+    name.textContent = row.name;
+    name.style.cssText =
+      'font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+    el.appendChild(name);
+
+    const dot = document.createElement('span');
+    const up = /в сети|active|ок|ok|норм|готов|штатн/i.test(row.state || '');
+    dot.title = row.state || '';
+    dot.style.cssText =
+      'flex:0 0 auto;display:inline-block;width:8px;height:8px;border-radius:50%;background:' +
+      (up ? '#10b981' : '#f59e0b') + ';';
+    el.appendChild(dot);
+    frag.appendChild(el);
+  });
+
+  host.innerHTML = '';
+  host.appendChild(frag);
+  host.dataset.loaded = '1';
+}
+
+/** Обновить бар и iframe вместе: обе области читают один источник. */
+function refreshProjectsPanel() {
+  loadProjectsSidebar();
+  reloadProjectsFrame();
+}
+
 async function switchPanel(name, opts = {}) {
   const nextPanel = name || 'chat';
   const prevPanel = _currentPanel;
@@ -521,6 +619,9 @@ async function switchPanel(name, opts = {}) {
     // The frame is created on first open, not at boot: a local pack without the
     // reverse proxy answers /dashboard/ with a JSON 404.
     window.ensureEmbeddedFrame('dashboard');
+    // Бар читает тот же /dashboard/api/metrics, что и iframe: список проектов
+    // в панели больше не хардкод из index.html и не отстаёт от дашборда.
+    if (typeof loadProjectsSidebar === 'function') loadProjectsSidebar();
   }
   if (nextPanel === 'music' && typeof window.ensureEmbeddedFrame === 'function') {
     window.ensureEmbeddedFrame('music');
