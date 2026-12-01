@@ -7051,12 +7051,16 @@ function _formatTurnDuration(seconds){
   const n=Number(seconds);
   if(!Number.isFinite(n)||n<0)return'';
   const total=Math.max(0,Math.round(n));
-  if(total<60)return`${total}s`;
+  const unit=(key,fallback,value)=>(typeof t==='function')?t(key,value):fallback.replace('{0}',String(value));
+  if(total<60)return unit('duration_seconds','{0}с',total);
   const h=Math.floor(total/3600);
   const m=Math.floor((total%3600)/60);
   const s=total%60;
-  if(h)return`${h}h ${m}m`;
-  return`${m}m ${s}s`;
+  const hh=unit('duration_hours','{0}ч',h);
+  const mm=unit('duration_minutes','{0}м',m);
+  const ss=unit('duration_seconds','{0}с',s);
+  if(h)return m?`${hh} ${mm}`:hh;
+  return s?`${mm} ${ss}`:mm;
 }
 function _formatFirstToken(ms){
   const n=Number(ms);
