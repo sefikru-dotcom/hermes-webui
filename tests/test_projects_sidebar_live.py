@@ -104,3 +104,29 @@ def test_panel_opens_sidebar_loader_on_switch():
         "switchPanel('projects') должен запускать loadProjectsSidebar, иначе бар "
         "останется с плейсхолдером «Загрузка…»"
     )
+
+
+def test_desktop_falls_back_to_prod_metrics():
+    """Десктоп без локального дашборда берёт данные с боевого сервера.
+
+    Локальный пак дашборд не монтирует (он Linux-only: systemctl, /proc, /root),
+    поэтому список проектов там должен приходить с marscore.ru, иначе панель
+    навсегда останется с «Дашборд недоступен».
+    """
+    js = PANELS.read_text(encoding="utf-8")
+    assert "PROJECTS_METRICS_URLS" in js
+    idx = js.index("PROJECTS_METRICS_URLS = [")
+    block = js[idx:idx + 200]
+    assert "/dashboard/api/metrics" in block, "локальный источник должен быть первым"
+    assert "https://marscore.ru/dashboard/api/metrics" in block, (
+        "фолбэк на боевой сервер обязателен: на десктопе локального дашборда нет"
+    )
+
+
+def test_loader_iterates_sources_until_one_answers():
+    """Загрузчик перебирает источники, а не падает на первом сбое."""
+    js = PANELS.read_text(encoding="utf-8")
+    idx = js.index("async function loadProjectsSidebar")
+    body = js[idx:idx + 1200]
+    assert "for (const url of PROJECTS_METRICS_URLS)" in body
+    assert "continue" in body
