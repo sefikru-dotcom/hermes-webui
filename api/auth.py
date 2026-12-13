@@ -119,6 +119,7 @@ NATIVE_BEARER_EXACT_PATHS = frozenset({
     '/api/skills/toggle',
     '/api/transcribe',
     '/api/tts',
+    '/api/vag/report',
     '/api/voice/close',
     '/api/voice/interrupt',
     '/api/voice/session',

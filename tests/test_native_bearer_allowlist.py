@@ -33,6 +33,7 @@ EXPECTED_EXACT_PATHS = frozenset({
     '/api/skills/toggle',
     '/api/transcribe',
     '/api/tts',
+    '/api/vag/report',
     # Voice gateway upstream channel (api/voice_session.py).
     '/api/voice/close',
     '/api/voice/interrupt',

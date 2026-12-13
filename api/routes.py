@@ -12664,6 +12664,32 @@ def handle_post(handler, parsed) -> bool:
     if parsed.path == "/api/escape/authorize":
         return _handle_escape_authorize(handler, parsed, body)
 
+    if parsed.path == "/api/vag/report":
+        from api import route_vag
+
+        record = route_vag.build_record(body)
+        try:
+            paths = route_vag.save_record(record)
+        except OSError as exc:
+            logger.error("vag report save failed: %s", exc)
+            return bad(handler, "Не удалось сохранить отчёт диагностики", status=500)
+        logger.info(
+            "vag report accepted id=%s kind=%s modules=%d dtcs=%d",
+            record["id"],
+            record["kind"],
+            len(record["modules"]),
+            len(record["dtcs"]),
+        )
+        return j(
+            handler,
+            {
+                "ok": True,
+                "id": record["id"],
+                "received_at": record["received_at"],
+                "file": paths["txt_path"],
+            },
+        )
+
     if parsed.path == "/api/updates/check":
         settings = load_settings()
         if not settings.get("check_for_updates", True):
